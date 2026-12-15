@@ -183,10 +183,9 @@ function toast(msg){var c=$("#conn");c.textContent=msg;c.classList.remove("hide"
 /* ---------- Passwort ---------- */
 async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
 function unlocked(){try{return localStorage.getItem("rj_ok")===HASH}catch(e){return false}}
-function openApp(){$("#gate").classList.add("hide");$("#app").classList.remove("hide");$("#plus").classList.remove("hide");setView("days");start()}
+function openApp(){$("#gate").classList.add("hide");$("#app").classList.remove("hide");$("#plus").classList.remove("hide");setView("days");start().catch(function(e){showConn("Start fehlgeschlagen: "+e.message)})}
 $("#gateForm").addEventListener("submit",async function(e){e.preventDefault();var h="";try{h=await sha($("#pw").value.trim())}catch(x){}
  if(h===HASH){try{localStorage.setItem("rj_ok",HASH)}catch(x){}openApp()}else{$("#gateErr").textContent=(window.crypto&&crypto.subtle)?"Falsches Passwort":"Dieser Browser kann das Passwort nicht prüfen (kein sicherer Modus)";$("#pw").value=""}});
-if(unlocked())openApp();
 
 /* ---------- Daten ---------- */
 var CFG={repo:"robertliske222-ui/roberts-journal-daten"},tok="",etag=null,fsha=null,wq=Promise.resolve(),poller=null;
@@ -417,6 +416,7 @@ $("#ov").addEventListener("click",function(e){if(e.target===this)this.classList.
 
 /* ---------- Mobile Tabs ---------- */
 $("#tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setView(b.getAttribute("data-v"))});
+if(unlocked())openApp();
 })();
 </script>
 </body>
