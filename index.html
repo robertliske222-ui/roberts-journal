@@ -189,7 +189,7 @@ $("#gateForm").addEventListener("submit",async function(e){e.preventDefault();va
 if(unlocked())openApp();
 
 /* ---------- Daten ---------- */
-var CFG={repo:"robertliske222-ui/roberts-journal-daten"},tok="",etag=null,sha=null,wq=Promise.resolve(),poller=null;
+var CFG={repo:"robertliske222-ui/roberts-journal-daten"},tok="",etag=null,fsha=null,wq=Promise.resolve(),poller=null;
 function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function lsd(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -201,19 +201,19 @@ async function fetchTrades(cond){
  var h={};if(cond&&etag)h["If-None-Match"]=etag;
  var r=await gh("trades.json",{headers:h});
  if(r.status===304)return null;
- if(r.status===404){sha=null;etag=null;return []}
+ if(r.status===404){fsha=null;etag=null;return []}
  if(r.status===401||r.status===403)throw new Error("Zugangsschlüssel ungültig oder ohne Rechte ("+r.status+")");
  if(!r.ok)throw new Error("GitHub "+r.status);
- etag=r.headers.get("ETag");var j=await r.json();sha=j.sha;
+ etag=r.headers.get("ETag");var j=await r.json();fsha=j.sha;
  return (JSON.parse(b64d(j.content)).trades)||[];
 }
 function mutate(fn){
  var p=wq.then(async function(){
   for(var i=0;i<4;i++){
    var list=await fetchTrades(false);list=fn(list)||list;
-   var body={message:"Journal",content:b64e(JSON.stringify({v:1,trades:list},null,1))};if(sha)body.sha=sha;
+   var body={message:"Journal",content:b64e(JSON.stringify({v:1,trades:list},null,1))};if(fsha)body.sha=fsha;
    var r=await gh("trades.json",{method:"PUT",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}});
-   if(r.ok){var j=await r.json();sha=j.content.sha;etag=null;onData(list);return}
+   if(r.ok){var j=await r.json();fsha=j.content.sha;etag=null;onData(list);return}
    if(r.status!==409&&r.status!==422)throw new Error("GitHub "+r.status);
   }
   throw new Error("Konflikt beim Speichern");
