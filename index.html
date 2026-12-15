@@ -172,7 +172,8 @@ var TYPEN={signal:"Nur Signal",zone:"Signal + Zone",hand:"Handtrade (Gefühl)",n
 var WT=["So","Mo","Di","Mi","Do","Fr","Sa"],MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 var db=null,assets=null,trades=[],selDay=null,selId=null,mode="view",loaded=false;
 
-function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null}
+var IDX=["DAX","GER40","NASDAQ","NAS100","US100","SP500","SPX","US500","US30","DOW","GOLD"];
+function num(v,mk){if(v===""||v==null)return null;var t=String(v).trim().replace(/\s/g,"");if(mk&&IDX.indexOf(String(mk).toUpperCase())>=0&&/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"");var n=parseFloat(t.replace(",","."));return isFinite(n)?n:null}
 function fmt(n,d){if(n==null)return "–";return n.toLocaleString("de-DE",{maximumFractionDigits:d==null?4:d})}
 function money(n,w){if(n==null)return "–";return (n>0?"+":"")+n.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(w==="EUR"?"€":"$")}
 function cls(n){return n>0?"pos":n<0?"neg":""}
@@ -353,7 +354,7 @@ function bindForm(t){
  $("#bSave").onclick=async function(){
   var g=function(i){return $("#f_"+i).value.trim()};
   var o={datum:g("datum"),zeit:g("zeit"),markt:g("markt").toUpperCase(),konto:g("konto"),richtung:st.richtung,strategie:g("strategie"),typ:st.typ,zonen:g("zonen"),
-   einstieg:num(g("einstieg")),stop:num(g("stop")),ziel:num(g("ziel")),ausstieg:num(g("ausstieg")),ergebnis:num(g("ergebnis")),waehrung:g("waehrung")};if($("#f_notiz"))o.notiz=g("notiz");
+   einstieg:num(g("einstieg"),g("markt")),stop:num(g("stop"),g("markt")),ziel:num(g("ziel"),g("markt")),ausstieg:num(g("ausstieg"),g("markt")),ergebnis:num(g("ergebnis")),waehrung:g("waehrung")};if($("#f_notiz"))o.notiz=g("notiz");
   if(!o.datum||!o.markt){$("#fmsg").textContent="Datum und Markt fehlen noch.";return}
   var r=null;if(o.einstieg!=null&&o.stop!=null&&o.ausstieg!=null&&o.einstieg!==o.stop){var risk=Math.abs(o.einstieg-o.stop),mv=(st.richtung==="short"?o.einstieg-o.ausstieg:o.ausstieg-o.einstieg);r=Math.round(mv/risk*100)/100}
   o.r=(t&&t.r!=null&&!t.__recalc)?t.r:r; if(r!=null)o.r=r;
